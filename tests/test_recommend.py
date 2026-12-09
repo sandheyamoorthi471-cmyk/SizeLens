@@ -301,3 +301,36 @@ def test_result_structure():
 
     # confidence: best=0.0, runner_up=1.80, diff=1.80 >= CONFIDENCE_HIGH_DIFF(1.5)
     assert result["confidence"] == "high"
+    
+def test_zero_total_weight_returns_no_match():
+    zero_weights = [
+        {"measurement": "chest", "weight": 0.0, "ease_cm": 10.0},
+        {"measurement": "shoulder", "weight": 0.0, "ease_cm": 1.0},
+        {"measurement": "waist", "weight": 0.0, "ease_cm": 10.0},
+    ]
+
+    result = recommend(
+        measurements={"chest": 90.0},
+        rows=UT_TSHIRT_ROWS,
+        weights=zero_weights,
+        chart_type="body",
+        fit_pref="regular",
+    )
+
+    assert result["no_match"] is True
+    assert result["best_size"] is None
+
+
+def test_empty_rows_returns_no_match():
+    result = recommend(
+        measurements={"chest": 90.0},
+        rows=[],
+        weights=TSHIRT_WEIGHTS,
+        chart_type="body",
+        fit_pref="regular",
+    )
+
+    assert result["no_match"] is True
+    assert result["best_size"] is None
+    assert result["scores"] == {}
+
